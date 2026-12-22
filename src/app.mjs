@@ -10,7 +10,7 @@ const json = (value, status = 200) => ({ status, headers: { "content-type": "app
 
 /** The shop as one function: a request in, an answer out. `data` holds what it sells and has sold. */
 export function shop({ products, orders, cart, members, now = Date.now }) {
-  const allow = limiter({ max: 60, windowMs: 60_000, now });
+  const retryDelay = limiter({ max: 60, windowMs: 60_000, now });
   return ({ method = "GET", url, client = "someone" }) => {
     const { pathname, searchParams } = new URL(url, "http://shop.local");
     if (method !== "GET") return json({ error: "read only" }, 405);
@@ -25,7 +25,12 @@ export function shop({ products, orders, cart, members, now = Date.now }) {
       return product ? html(productPage(product)) : html(missingPage(), 404);
     }
     if (pathname === "/api/products") {
-      allow(client);
+      const seconds = retryDelay(client);
+      if (seconds > 0) {
+        const response = json({ error: "too many requests" }, 429);
+        response.headers["retry-after"] = String(seconds);
+        return response;
+      }
       return json(products);
     }
     return html(missingPage(), 404);
