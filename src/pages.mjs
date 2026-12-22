@@ -1,4 +1,4 @@
-import { cartTotal } from "./cart.mjs";
+import { cartTotal, lineTotal } from "./cart.mjs";
 import { slug } from "./catalog.mjs";
 import { clubPrice, nextRenewal } from "./club.mjs";
 import { price } from "./money.mjs";
@@ -23,10 +23,10 @@ export const searchPage = (query, found) => page("Search", `<h1>Results for “$
 
 export const productPage = (p) => page(p.name, `<div class="product"><span class="art">${p.art}</span><div><h1>${safe(p.name)}</h1><p>${safe(p.about)}</p><p class="price">${price(p.price)}</p><button>Add to cart</button></div></div>`);
 
-export const cartPage = (lines) => page("Cart", `<h1>Your cart</h1><table>${lines.map((l) => `<tr><td>${safe(l.product.name)}</td><td>${l.qty}</td><td>${price(l.product.price)}</td></tr>`).join("")}</table><p class="price">Total ${price(cartTotal(lines))}</p>`);
+export const cartPage = (lines) => page("Cart", `<h1>Your cart</h1><table>${lines.map((l) => `<tr><td>${safe(l.product.name)}</td><td>${l.qty}</td><td>${price(l.product.price)}</td><td>${l.discount ? `${l.discount}% off` : ""}</td><td>${price(lineTotal(l))}</td></tr>`).join("")}</table><p class="price">Total ${price(cartTotal(lines))}</p>`);
 
 const day = (date) => date.toISOString().slice(0, 10);
 
-export const clubPage = (members, today) => page("Coffee club", `<h1>The coffee club</h1><p>A new bag of beans each month.</p><p class="price">${price(clubPrice({ since: day(today) }, day(today)))} a month</p><table>${members.map((m) => `<tr><td>${safe(m.name)}</td><td>renews ${nextRenewal(m.renewed)}</td><td>${price(clubPrice(m, day(today)))}</td></tr>`).join("")}</table>`);
+export const clubPage = (members, today) => page("Coffee club", `<h1>The coffee club</h1><p>A new bag of beans each month.</p><p class="price">${price(clubPrice({ since: day(today) }, day(today)))} a month</p><table>${members.map((m) => `<tr><td>${safe(m.name)}</td><td>renews ${nextRenewal(m.renewed, m.since)}</td><td>${price(clubPrice(m, day(today)))}</td></tr>`).join("")}</table>`);
 
 export const missingPage = () => page("Not found", `<h1>We looked everywhere.</h1><p>That page is not in the shop. <a href="/">Go back to the mugs</a>.</p>`);
