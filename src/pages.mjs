@@ -19,7 +19,7 @@ const tiles = (products) => `<div class="tiles">${products.map(tile).join("")}</
 
 export const homePage = (products) => page("Home", `<h1>Good mugs. Better coffee.</h1>${tiles(products)}`);
 
-export const searchPage = (query, found) => page("Search", `<h1>Results for “${safe(query)}”</h1>${tiles(found)}`);
+export const searchPage = (query, found, suggestions = []) => page("Search", found.length ? `<h1>Results for “${safe(query)}”</h1>${tiles(found)}` : `<h1>No results for “${safe(query)}”</h1><p>Nothing matched your search. Here are a few things from the shop instead.</p>${tiles(suggestions.slice(0, 3))}`);
 
 export const productPage = (p) => page(p.name, `<div class="product"><span class="art">${p.art}</span><div><h1>${safe(p.name)}</h1><p>${safe(p.about)}</p><p class="price">${price(p.price)}</p><button>Add to cart</button></div></div>`);
 
