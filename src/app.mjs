@@ -19,7 +19,10 @@ export function shop({ products, orders, cart, members, now = Date.now }) {
     if (pathname === "/search") { const q = searchParams.get("q") ?? ""; return html(searchPage(q, search(products, q))); }
     if (pathname === "/cart") return html(cartPage(cart));
     if (pathname === "/club") return html(clubPage(members, new Date(now())));
-    if (pathname === "/admin/orders.csv") return { status: 200, headers: { "content-type": "text/csv; charset=utf-8" }, body: ordersCsv(orders) };
+    if (pathname === "/admin/orders.csv") {
+      const body = ordersCsv(orders, { from: searchParams.get("from"), to: searchParams.get("to") });
+      return { status: 200, headers: { "content-type": "text/csv; charset=utf-8" }, body };
+    }
     if (pathname.startsWith("/products/")) {
       const product = bySlug(products, pathname.slice("/products/".length));
       return product ? html(productPage(product)) : html(missingPage(), 404);
