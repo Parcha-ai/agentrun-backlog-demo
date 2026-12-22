@@ -17,8 +17,8 @@ test("a member who joins on or after 2027-01-01 pays $12", () => {
 });
 
 test("the club page offers the price of joining today", () => {
-  assert.match(clubOn("2026-12-31T23:59:59Z"), /<p class="price">\$9 a month/);
-  assert.match(clubOn("2027-01-01T00:00:00Z"), /<p class="price">\$12 a month/);
+  assert.match(clubOn("2026-12-31T23:59:59Z"), /<p class="price">\$9\.00 a month/);
+  assert.match(clubOn("2027-01-01T00:00:00Z"), /<p class="price">\$12\.00 a month/);
 });
 
 test("the club page shows each member what they pay", () => {
@@ -26,6 +26,6 @@ test("the club page shows each member what they pay", () => {
     { name: "Old", since: "2026-12-31", renewed: "2027-01-12" },
     { name: "New", since: "2027-01-01", renewed: "2027-01-12" },
   ]);
-  assert.match(body, /<td>Old<\/td><td>[^<]*<\/td><td>\$9<\/td>/);
-  assert.match(body, /<td>New<\/td><td>[^<]*<\/td><td>\$12<\/td>/);
+  assert.match(body, /<td>Old<\/td><td>[^<]*<\/td><td>\$9\.00<\/td>/);
+  assert.match(body, /<td>New<\/td><td>[^<]*<\/td><td>\$12\.00<\/td>/);
 });
