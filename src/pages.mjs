@@ -28,3 +28,5 @@ export const cartPage = (lines) => page("Cart", `<h1>Your cart</h1><table>${line
 export const clubPage = (members, today) => page("Coffee club", `<h1>The coffee club</h1><p>A new bag of beans each month.</p><p class="price">${price(clubPrice({ since: today.toISOString().slice(0, 10) }))} a month</p><table>${members.map((m) => `<tr><td>${safe(m.name)}</td><td>renews ${nextRenewal(m.renewed)}</td><td>${price(clubPrice(m))}</td></tr>`).join("")}</table>`);
 
 export const missingPage = () => page("Not found", `<h1>We looked everywhere.</h1><p>That page is not in the shop. <a href="/">Go back to the mugs</a>.</p>`);
+
+export const unsubscribePage = (email) => page("Unsubscribed", `<h1>You are unsubscribed.</h1><p>${safe(email)} has been removed from the newsletter.</p>`);
