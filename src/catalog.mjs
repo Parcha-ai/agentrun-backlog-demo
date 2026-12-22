@@ -10,7 +10,13 @@ export function legacySlug(name) {
 
 export const bySlug = (products, wanted) => products.find((p) => slug(p.name) === wanted);
 
+const normalize = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
 /** Products whose name matches what someone typed. */
 export function search(products, query) {
-  return products.filter((p) => p.name.includes(query));
+  const words = normalize(query).trim().split(/\s+/).filter(Boolean);
+  return products.filter((p) => {
+    const name = normalize(p.name);
+    return words.every((w) => name.includes(w));
+  });
 }
