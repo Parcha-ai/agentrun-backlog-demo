@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { shop } from "../src/app.mjs";
 import { clubPrice } from "../src/club.mjs";
+import { price } from "../src/money.mjs";
 import { sample } from "../src/sample.mjs";
 
 const club = (today, members) => shop({ ...sample(), members, now: () => Date.parse(today) })({ url: "/club" }).body;
@@ -21,11 +22,11 @@ test("the club page shows each member what they pay", () => {
     { name: "Ada", since: "2026-12-31", renewed: "2026-12-31" },
     { name: "Lin", since: "2027-01-01", renewed: "2027-01-01" },
   ]);
-  assert.match(body, /<td>Ada<\/td><td>[^<]*<\/td><td>\$9<\/td>/);
-  assert.match(body, /<td>Lin<\/td><td>[^<]*<\/td><td>\$12<\/td>/);
+  assert.ok(body.includes(`<td>Ada</td><td>renews 2027-01-31</td><td>${price(900)}</td>`));
+  assert.ok(body.includes(`<td>Lin</td><td>renews 2027-02-01</td><td>${price(1200)}</td>`));
 });
 
 test("the club page offers the price of joining today", () => {
-  assert.match(club("2026-12-31", []), /\$9 a month/);
-  assert.match(club("2027-01-01", []), /\$12 a month/);
+  assert.ok(club("2026-12-31", []).includes(`${price(900)} a month`));
+  assert.ok(club("2027-01-01", []).includes(`${price(1200)} a month`));
 });
