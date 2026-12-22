@@ -30,3 +30,5 @@ const day = (date) => date.toISOString().slice(0, 10);
 export const clubPage = (members, today) => page("Coffee club", `<h1>The coffee club</h1><p>A new bag of beans each month.</p><p class="price">${price(clubPrice({ since: day(today) }, day(today)))} a month</p><table>${members.map((m) => `<tr><td>${safe(m.name)}</td><td>renews ${nextRenewal(m.renewed, m.since)}</td><td>${price(clubPrice(m, day(today)))}</td></tr>`).join("")}</table>`);
 
 export const missingPage = () => page("Not found", `<h1>We looked everywhere.</h1><p>That page is not in the shop. <a href="/">Go back to the mugs</a>.</p>`);
+
+export const unsubscribePage = (email) => page("Unsubscribe", email ? `<h1>Unsubscribed</h1><p>${safe(email)} has been removed from the newsletter. <a href="/">Go back to the mugs</a>.</p>` : `<h1>Unsubscribe</h1><p>No email address was given. <a href="/">Go back to the mugs</a>.</p>`);
