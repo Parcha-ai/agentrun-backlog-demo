@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { bySlug, legacySlug, search, slug } from "./catalog.mjs";
+import { bySlug, search } from "./catalog.mjs";
 import { limiter } from "./limit.mjs";
 import { ordersCsv } from "./orders.mjs";
 import { cartPage, clubPage, homePage, missingPage, productPage, searchPage } from "./pages.mjs";
@@ -19,17 +19,10 @@ export function shop({ products, orders, cart, members, now = Date.now }) {
     if (pathname === "/search") { const q = searchParams.get("q") ?? ""; return html(searchPage(q, search(products, q))); }
     if (pathname === "/cart") return html(cartPage(cart));
     if (pathname === "/club") return html(clubPage(members, new Date(now())));
-    if (pathname === "/admin/orders.csv") {
-      const body = ordersCsv(orders, { from: searchParams.get("from"), to: searchParams.get("to") });
-      return { status: 200, headers: { "content-type": "text/csv; charset=utf-8" }, body };
-    }
+    if (pathname === "/admin/orders.csv") return { status: 200, headers: { "content-type": "text/csv; charset=utf-8" }, body: ordersCsv(orders) };
     if (pathname.startsWith("/products/")) {
-      const wanted = pathname.slice("/products/".length);
-      const product = bySlug(products, wanted);
-      if (product) return html(productPage(product));
-      const legacy = products.find((item) => legacySlug(item.name) === wanted);
-      if (!legacy) return html(missingPage(), 404);
-      return { status: 301, headers: { location: `/products/${slug(legacy.name)}` }, body: "" };
+      const product = bySlug(products, pathname.slice("/products/".length));
+      return product ? html(productPage(product)) : html(missingPage(), 404);
     }
     if (pathname === "/api/products") {
       allow(client);
