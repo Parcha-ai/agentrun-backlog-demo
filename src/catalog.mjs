@@ -1,5 +1,10 @@
 /** A product's place in the shop's addresses, from its name. */
 export function slug(name) {
+  return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+export function legacySlug(name) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, "-");
 }
 
