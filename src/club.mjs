@@ -1,6 +1,6 @@
-/** What the coffee club costs a member each month, in cents. `member.since` is the date they joined. */
-export function clubPrice(member) {
-  return 900;
+/** What the coffee club costs each month on `date`, in cents. Every member pays the same, whenever they joined. */
+export function clubPrice(date) {
+  return date < "2027-01-01" ? 900 : 1200;
 }
 
 /** The next renewal after `date`, one month on. Dates are "YYYY-MM-DD". */
