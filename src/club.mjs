@@ -1,6 +1,6 @@
-/** What the coffee club costs a member each month, in cents. `member.since` is the date they joined. */
+/** What the coffee club costs a member each month, in cents. `member.since` is the date they joined: before 2027 keeps the old price. */
 export function clubPrice(member) {
-  return 900;
+  return member.since < "2027-01-01" ? 900 : 1200;
 }
 
 /**
