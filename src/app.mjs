@@ -16,7 +16,7 @@ export function shop({ products, orders, cart, members, now = Date.now }) {
     if (method !== "GET") return json({ error: "read only" }, 405);
     if (pathname === "/") return html(homePage(products));
     if (pathname === "/style.css") return { status: 200, headers: { "content-type": "text/css" }, body: css };
-    if (pathname === "/search") { const q = searchParams.get("q") ?? ""; return html(searchPage(q, search(products, q))); }
+    if (pathname === "/search") { const q = searchParams.get("q") ?? ""; return html(searchPage(q, search(products, q), products.slice(0, 3))); }
     if (pathname === "/cart") return html(cartPage(cart));
     if (pathname === "/club") return html(clubPage(members, new Date(now())));
     if (pathname === "/admin/orders.csv") {
