@@ -15,3 +15,12 @@ main { max-width: 960px; margin: 40px auto; padding: 0 32px; }
 button { padding: 12px 22px; border: 0; background: #2a211b; color: #fff; font: inherit; }
 table { width: 100%; border-collapse: collapse; }
 td { padding: 10px 0; border-bottom: 1px solid #e5d8c7; }
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; }
+  body { color: #f3e9dc; background: #1b1511; }
+  header, .tile, td { border-color: #4a3d32; }
+  .tile { background: #2a211b; }
+  input { color: #f3e9dc; background: #2a211b; border-color: #8a7663; }
+  input::placeholder { color: #b8a693; opacity: 1; }
+  button { color: #2a211b; background: #f3e9dc; }
+}
