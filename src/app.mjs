@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { bySlug, search } from "./catalog.mjs";
+import { bySlug, legacySlug, search, slug } from "./catalog.mjs";
 import { limiter } from "./limit.mjs";
 import { ordersCsv } from "./orders.mjs";
 import { cartPage, clubPage, homePage, missingPage, productPage, searchPage } from "./pages.mjs";
@@ -24,8 +24,12 @@ export function shop({ products, orders, cart, members, now = Date.now }) {
       return { status: 200, headers: { "content-type": "text/csv; charset=utf-8" }, body };
     }
     if (pathname.startsWith("/products/")) {
-      const product = bySlug(products, pathname.slice("/products/".length));
-      return product ? html(productPage(product)) : html(missingPage(), 404);
+      const wanted = pathname.slice("/products/".length);
+      const product = bySlug(products, wanted);
+      if (product) return html(productPage(product));
+      const legacy = products.find((p) => legacySlug(p.name) === wanted);
+      if (!legacy) return html(missingPage(), 404);
+      return { status: 301, headers: { location: `/products/${slug(legacy.name)}` }, body: "" };
     }
     if (pathname === "/api/products") {
       allow(client);
