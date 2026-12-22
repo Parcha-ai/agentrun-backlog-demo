@@ -36,6 +36,18 @@ test("every text is easy to read in the dark", () => {
   }
 });
 
+test("links, header, nav and prices take the page's text colour", () => {
+  const rules = [...light.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, names, body]) => [names.trim(), body.match(/(?:^|[;\s])color:\s*([^;]+)/)?.[1].trim()]);
+  assert.equal(rules.find(([names]) => names === "a")[1], "inherit");
+  // Any other rule that sets a text colour must stay readable on the page and on a tile, unless it has a background of its own.
+  for (const [names, value] of rules.filter(([, value]) => value && value !== "inherit")) for (const selector of names.split(",").map((n) => n.trim())) {
+    const own = (sheet, property) => { try { return colour(sheet, selector, property); } catch { return undefined; } };
+    const text = own(dark, "color") ?? colour(light, selector, "color");
+    const behind = own(dark, "background") ?? own(light, "background");
+    for (const back of behind ? [behind] : [colour(dark, "body", "background"), colour(dark, ".tile", "background")]) assert.ok(contrast(text, back) >= 4.5, `${selector} is hard to read in the dark`);
+  }
+});
+
 test("the button and search box stand out from the dark page", () => {
   const behind = colour(dark, "body", "background");
   assert.ok(contrast(colour(dark, "button", "background"), behind) >= 3);
